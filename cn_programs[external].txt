@@ -1,0 +1,266 @@
+// 1.write a crc program:
+#include<stdlib.h> 
+#include<conio.h>
+#include<stdio.h> 
+
+int main() { 
+    int i, j, n, g, a, arr[20], gen[20], b[20], q[20], s; 
+    printf("Transmitter side:");  
+    printf("\nEnter no. of data bits:");  
+    scanf("%d", &n); 
+    printf("Enter data:");  
+    for(i = 0; i < n; i++) 
+        scanf("%d", &arr[i]); 
+    printf("Enter size of generator:"); 
+    scanf("%d", &g); 
+    do {
+        printf("Enter generator:");
+        for(j = 0; j < g; j++) {
+            scanf("%d", &gen[j]);
+        }
+    } while(gen[0] != 1);  
+    printf("\n\tThe generator matrix:");  	
+    for(j = 0; j < g; j++)  	 
+        printf("%d", gen[j]);  
+    a = n + (g - 1); 
+    printf("\n\tThe appended matrix is:"); 
+    for(i = 0; i < g - 1; ++i) 
+        arr[n + i] = 0; 
+    for(i = 0; i < a; ++i)  	 	
+        printf("%d", arr[i]); 
+    for(i = 0; i < n; ++i) 
+        q[i] = arr[i];  
+    for(i = 0; i < n; ++i) { 
+        if(arr[i] == 0) {
+            for(j = i; j < g + i; ++j) 
+                arr[j] = arr[j] ^ 0; 
+        } else {
+            for(j = 0; j < g; ++j) 
+                arr[i + j] = arr[i + j] ^ gen[j];  	 
+        }
+    } 
+    printf("\n\tThe CRC is:"); 
+    for(i = n; i < a; ++i) 
+        printf("%d", arr[i]); 
+    s = n + a; 
+    for(i = n; i < s; i++) 
+        q[i] = arr[i]; 
+    printf("\n"); 
+    for(i = 0; i < a; i++) 
+        printf("%d", q[i]); 
+    return 0;
+} 
+
+
+
+//2. write a program on window sliding:
+#include<stdio.h> 
+
+int main() {
+    int n, f, frames[30], i; 
+    printf("Enter window size: "); 
+    scanf("%d", &n); 
+    printf("Enter number of frames to transmit: ");  
+    scanf("%d", &f); 
+    printf("Enter %d frames:\n", f);  
+
+    for(i = 1; i <= f; i++) {
+        scanf("%d", &frames[i]); 
+    } 
+
+    printf("\nWith sliding window protocol, the frames will be sent in the following manner (assuming no corruption of frames):\n\n"); 
+    printf("After sending %d frames at each stage, the sender waits for an acknowledgment sent by the receiver.\n\n", n); 
+
+    for(i = 1; i <= f; i++) {
+        if(i % n == 0) {
+            printf("%d ", frames[i]); 
+            printf("\nAcknowledgment of above frames sent is received by sender.\n\n"); 
+        } else {
+            printf("%d ", frames[i]); 
+        }
+    } 
+
+    if(f % n != 0) {
+        printf("\nAcknowledgment of above frames sent is received by sender.\n"); 
+    } 
+
+    return 0;
+}
+
+
+//3. Subnet Broadcast Tree in C
+
+#include <stdio.h>
+
+#define MAX 10
+
+void broadcastTree(int graph[MAX][MAX], int n) {
+    int visited[MAX] = {0};
+    visited[0] = 1;
+
+    printf("Broadcast Tree Edges:\n");
+    for (int count = 0; count < n - 1; count++) {
+        int min = 999, x = 0, y = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (visited[i]) {
+                for (int j = 0; j < n; j++) {
+                    if (!visited[j] && graph[i][j] && graph[i][j] < min) {
+                        min = graph[i][j];
+                        x = i;
+                        y = j;
+                    }
+                }
+            }
+        }
+        visited[y] = 1;
+        printf("(%d -> %d)\n", x, y);
+    }
+}
+
+int main() {
+    int n, graph[MAX][MAX];
+    printf("Enter number of hosts: ");
+    scanf("%d", &n);
+
+    printf("Enter adjacency matrix:\n");
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            scanf("%d", &graph[i][j]);
+        }
+    }
+
+    broadcastTree(graph, n);
+    return 0;
+}
+
+
+// Enter number of hosts: 4
+// Enter adjacency matrix:
+// 0 1 4 0
+// 1 0 2 6
+// 4 2 0 3
+// 0 6 3 0
+
+
+
+// 4. Distance Vector Routing in C
+
+#include <stdio.h>
+
+#define MAX 10
+#define INF 999
+
+void distanceVector(int graph[MAX][MAX], int n) {
+    int dist[MAX][MAX], i, j, k;
+
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < n; j++) {
+            dist[i][j] = graph[i][j];
+        } 
+    }
+
+    for (k = 0; k < n; k++) {
+        for (i = 0; i < n; i++) {
+            for (j = 0; j < n; j++) {
+                if (dist[i][k] + dist[k][j] < dist[i][j]) {
+                    dist[i][j] = dist[i][k] + dist[k][j];
+                }
+            }
+        }
+    }
+
+    printf("Distance Vector Routing Tables:\n");
+    for (i = 0; i < n; i++) {
+        printf("Node %d:\n", i + 1);
+        for (j = 0; j < n; j++) {
+            printf("To %d: %d\n", j + 1, dist[i][j]);
+        }
+    }
+}
+
+int main() {
+    int n, graph[MAX][MAX];
+    printf("Enter number of nodes: ");
+    scanf("%d", &n);
+
+    printf("Enter cost matrix (999 for infinity):\n");
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            scanf("%d", &graph[i][j]);
+        }
+    }
+
+    distanceVector(graph, n);
+    return 0;
+}
+
+
+// Enter number of nodes: 3
+// Enter cost matrix (999 for infinity):
+// 0 2 4
+// 2 0 1
+// 4 1 0
+
+
+// 5. DNS Implementation in Java
+import java.net.*;
+
+public class DNSResolver {
+    public static void main(String[] args) {
+        try {
+            String hostname = "www.google.com";
+            InetAddress[] addresses = InetAddress.getAllByName(hostname);
+
+            System.out.println("IP addresses for " + hostname + ":");
+            for (InetAddress address : addresses) {
+                System.out.println(address.getHostAddress());
+            }
+        } catch (UnknownHostException e) {
+            System.out.println("Error: Unable to resolve hostname.");
+        }
+    }
+}
+
+// inp
+// Hostname: www.google.com
+
+// out
+// IP addresses for www.google.com:
+// 142.250.190.68
+// 142.250.190.78
+
+// 6. Ping Service in Java
+
+import java.io.*;
+import java.net.*;
+
+public class PingService {
+    public static void main(String[] args) {
+        String ipAddress = "8.8.8.8";
+        try {
+            InetAddress address = InetAddress.getByName(ipAddress);
+
+            System.out.println("Pinging " + ipAddress + "...");
+            if (address.isReachable(5000)) {
+                System.out.println(ipAddress + " is reachable.");
+            } else {
+                System.out.println(ipAddress + " is not reachable.");
+            }
+        } catch (IOException e) {
+            System.out.println("Error: Unable to ping the host.");
+        }
+    }
+}
+
+// inp
+// IP Address: 8.8.8.8
+
+// out
+// Pinging 8.8.8.8...
+// 8.8.8.8 is reachable.
+
+
+
+
+
